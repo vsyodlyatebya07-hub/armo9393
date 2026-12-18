@@ -15,10 +15,25 @@ if (reduceMotion || !("IntersectionObserver" in window)) {
         }
       });
     },
-    { threshold: 0.16, rootMargin: "0px 0px -36px 0px" },
+    { threshold: 0.03, rootMargin: "0px 0px 120px 0px" },
   );
 
   revealItems.forEach((item) => revealObserver.observe(item));
+
+  // Reveal elements skipped by a fast scroll before they remain hidden above the viewport.
+  const revealPassedItems = () => {
+    const revealLine = window.innerHeight - 36;
+    revealItems.forEach((item) => {
+      if (!item.classList.contains("is-visible") && item.getBoundingClientRect().top <= revealLine) {
+        item.classList.add("is-visible");
+        revealObserver.unobserve(item);
+      }
+    });
+  };
+
+  window.addEventListener("scroll", revealPassedItems, { passive: true });
+  window.addEventListener("resize", revealPassedItems);
+  revealPassedItems();
 }
 
 document.querySelectorAll("[data-scroll-to]").forEach((button) => {
