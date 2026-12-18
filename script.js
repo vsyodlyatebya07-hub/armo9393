@@ -1,9 +1,7 @@
-document.documentElement.classList.add("js");
-
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 const revealItems = document.querySelectorAll(".reveal");
 
-if (reduceMotion || !("IntersectionObserver" in window)) {
+if (reduceMotion || typeof IntersectionObserver !== "function") {
   revealItems.forEach((item) => item.classList.add("is-visible"));
 } else {
   const revealObserver = new IntersectionObserver(
@@ -20,7 +18,6 @@ if (reduceMotion || !("IntersectionObserver" in window)) {
 
   revealItems.forEach((item) => revealObserver.observe(item));
 
-  // Reveal elements skipped by a fast scroll before they remain hidden above the viewport.
   const revealPassedItems = () => {
     const revealLine = window.innerHeight - 36;
     revealItems.forEach((item) => {
@@ -35,6 +32,9 @@ if (reduceMotion || !("IntersectionObserver" in window)) {
   window.addEventListener("resize", revealPassedItems);
   revealPassedItems();
 }
+
+// Add the CSS class only after reveal handling is ready, so a script error cannot hide the page.
+document.documentElement.classList.add("js");
 
 document.querySelectorAll("[data-scroll-to]").forEach((button) => {
   button.addEventListener("click", () => {
